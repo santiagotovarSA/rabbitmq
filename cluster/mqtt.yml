@@ -1,0 +1,14 @@
+apiVersion: rabbitmq.com/v1beta1
+kind: RabbitmqCluster
+metadata:
+  name: mqtt-broker
+  namespace: default
+spec:
+  replicas: 1  # Número de nodos RabbitMQ (1 para iniciar; puedes usar 3+ para alta disponibilidad)
+  rabbitmq:
+    additionalPlugins:
+      - rabbitmq_mqtt   # Habilita el plugin MQTT en RabbitMQ&#8203;:contentReference[oaicite:5]{index=5}   # (Opcional) Especifica la versión de RabbitMQ más reciente disponible
+  resources:
+    requests:
+      memory: "1Gi"
+      cpu: "500m"

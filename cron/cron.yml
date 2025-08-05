@@ -1,0 +1,56 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: drain-rabbitmq-to-postgres
+  namespace: cron-etl
+spec:
+  schedule: "*/5 * * * *" # Ejemplo: cada 30 minutos
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: drain-rabbitmq
+              image: gcr.io/crypto-gantry-443518-e6/drain-rabbit:0.1
+              env:
+                - name: PG_HOST
+                  value: "10.15.224.3"
+                - name: PG_PORT
+                  value: "5432"
+                - name: PG_DB
+                  value: "well-managed"
+                - name: PG_SSLMODE
+                  value: "disable"
+                - name: MQTT_HOST
+                  value: "rabbitmq.spaceanalytics.io"
+                - name: MQTT_PORT
+                  value: "8883"
+                - name: MQTT_TOPIC
+                  value: "data"
+                - name: CLIENT_ID
+                  value: "mqtt-drain"
+                - name: TIMEOUT_SEC
+                  value: "10"
+                - name: LOGGING_LEVEL
+                  value: "INFO"
+                - name: PG_USER
+                  valueFrom:
+                    secretKeyRef:
+                      name: drain-rabbit-secrets
+                      key: PG_USER
+                - name: PG_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: drain-rabbit-secrets
+                      key: PG_PASSWORD
+                - name: MQTT_USER
+                  valueFrom:
+                    secretKeyRef:
+                      name: drain-rabbit-secrets
+                      key: MQTT_USER
+                - name: MQTT_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: drain-rabbit-secrets
+                      key: MQTT_PASSWORD
+          restartPolicy: OnFailure
